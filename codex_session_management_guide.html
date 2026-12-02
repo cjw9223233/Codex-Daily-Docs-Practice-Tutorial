@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Codex Session、Context、Memory 管理與省用量新手指南</title><style>
+:root{color-scheme:light;--bg:#f3f5f7;--paper:#fff;--ink:#18252e;--muted:#52616e;--accent:#12675e;--line:#dce3e7;--soft:#eaf4f2;--code:#f5f7fa;--nav:#f8fafb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;font-size:16px;line-height:1.8;overflow-wrap:anywhere}a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration:underline}button{font:inherit;cursor:pointer} .layout{display:grid;grid-template-columns:270px minmax(0,960px);gap:30px;max-width:1320px;margin:0 auto;padding:32px 28px;align-items:start}.sidebar{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:18px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px}.sidebar h2{font-size:1rem;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--accent)}.sidebar ol{list-style:none;padding:0;margin:0}.sidebar li{margin:0}.sidebar a{display:block;padding:7px 6px;color:var(--muted);font-size:.87rem;line-height:1.5;text-decoration:none;border-radius:5px}.sidebar a:hover,.sidebar a:focus{background:var(--soft);color:var(--accent)}.sidebar .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.sidebar button,.top-link{border:1px solid var(--line);background:var(--paper);padding:5px 10px;border-radius:6px;color:var(--accent);font-size:.82rem;text-decoration:none}.paper{min-width:0;background:var(--paper);padding:38px 44px 52px;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 24px #152f3a09}.paper h1{font-size:2.1rem;line-height:1.35;margin:0 0 18px;letter-spacing:-.025em}.paper h2{font-size:1.46rem;line-height:1.5;color:var(--accent);margin:36px 0 14px;padding-left:12px;border-left:4px solid var(--accent)}.paper h3{font-size:1.12rem;line-height:1.6;margin:26px 0 9px;color:#233a46}.paper p{margin:12px 0}.paper h1+p{color:var(--muted);font-size:.9rem}.paper hr{border:0;border-top:1px solid var(--line);margin:32px 0 24px}.paper blockquote{margin:20px 0;padding:14px 20px;background:var(--soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0}.paper blockquote p:first-child{margin-top:0}.paper blockquote p:last-child{margin-bottom:0}.paper blockquote ul{margin:8px 0 0;padding-left:24px}.paper ul,.paper ol{padding-left:25px}.paper li{margin:4px 0}.table-wrap{max-width:100%;overflow-x:auto;margin:18px 0 24px;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.65}th,td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid var(--line)}th{background:#eaf1f4;color:#203d48;font-weight:700}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f8fafb}code{font-family:"Cascadia Code",Consolas,"Noto Sans Mono CJK TC",monospace;font-size:.89em}p code,td code,li code,h3 code{background:var(--code);padding:2px 5px;border-radius:4px;color:#175e59;word-break:break-word}.code-wrap{position:relative;margin:16px 0 22px}pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:19px 17px 17px;overflow:auto;line-height:1.75;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}pre code{font-size:.88rem;white-space:pre-wrap;color:#213846}.copy-btn{float:right;position:relative;margin:8px 8px 0 12px;padding:3px 9px;background:#fff;border:1px solid var(--line);border-radius:5px;font-size:.78rem;color:var(--muted)}.task-list{list-style:none;padding-left:4px!important}.task-item label{display:flex;gap:10px;align-items:baseline;cursor:pointer}.task-item input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}.task-item label:has(input:checked){text-decoration:line-through;color:var(--muted)}footer{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);margin-top:32px;padding-top:16px} @media(max-width:850px){.layout{display:block;padding:12px}.sidebar{position:static;max-height:none;margin-bottom:14px}.sidebar ol{columns:2;column-gap:14px}.sidebar li{break-inside:avoid}.paper{padding:25px 20px}.paper h1{font-size:1.65rem}.paper h2{font-size:1.24rem}}@media(max-width:500px){.sidebar ol{columns:1}.paper{padding:20px 14px}th,td{padding:9px 10px;min-width:105px}table{font-size:.84rem}.paper h1{font-size:1.45rem}body{font-size:15px}} @media print{body{background:white;font-size:10pt;line-height:1.55}.layout{display:block;padding:0;max-width:none}.sidebar,.copy-btn,footer{display:none!important}.paper{padding:0;border:0;border-radius:0;box-shadow:none}.paper h1{font-size:21pt}.paper h2{font-size:15pt;margin-top:18pt}.paper h3{font-size:12pt}.paper h1,.paper h2,.paper h3{break-after:avoid-page}.table-wrap{overflow:visible;margin:10pt 0}.table-wrap table{font-size:8.5pt}thead{display:table-header-group}tr{break-inside:avoid}pre{font-size:8pt;white-space:pre-wrap;overflow:visible}.paper hr{margin:18pt 0}a{color:inherit;text-decoration:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:16mm 14mm}}
+</style></head>
+<body id="top"><div class="layout"><nav class="sidebar" aria-label="目錄"><h2>文件目錄</h2><ol><li><a href="#section-1">1. 指令怎麼選：新手速查表</a></li>
+<li><a href="#section-3">2. 先搞懂 Session、Context、Memory、Cache 的差異</a></li>
+<li><a href="#section-4">3. Session 管理：何時建立、接續、分支及結束對話</a></li>
+<li><a href="#section-10">4. Context 管理：如何避免上下文越來越肥</a></li>
+<li><a href="#section-16">5. Memory 管理：如何讓 Codex 跨 Session 記得重要資訊</a></li>
+<li><a href="#section-22">6. Prompt Cache 與省用量管理</a></li>
+<li><a href="#section-28">7. 離開很久、隔天接續：handoff.md</a></li>
+<li><a href="#section-34">8. 建議的專案知識管理架構</a></li>
+<li><a href="#section-35">9. 七個省用量的好習慣</a></li>
+<li><a href="#section-39">10. Session 管理決策流程圖</a></li>
+<li><a href="#section-40">11. 每日及每週檢查清單</a></li>
+<li><a href="#section-44">12. 名詞白話對照</a></li>
+<li><a href="#section-45">13. 最終速查表</a></li>
+<li><a href="#section-46">14. 核心觀念總結</a></li>
+<li><a href="#section-48">15. 官方參考來源</a></li></ol><div class="tools"><a class="top-link" href="#top">回到頂端</a><button type="button" onclick="window.print()">列印</button></div></nav><main class="paper"><h1>Codex Session、Context、Memory 管理與省用量新手指南</h1>
+<p>整理日期：2026-12-01 ｜ 依據：OpenAI Codex 官方文件、OpenAI Cookbook（見文末）<br/>
+適用對象：Codex CLI、VS Code Codex 擴充套件及 Codex 桌面介面使用者。</p>
+<blockquote>
+<p><strong>四句話原則</strong></p>
+<ul>
+<li>同一個任務尚未完成，使用 <code>/resume</code> 接續。</li>
+<li>完全不同的任務，使用 <code>/new</code> 或 <code>/clear</code>。</li>
+<li>同一個任務對話太長，使用 <code>/compact</code>；想嘗試另一條解決路線，使用 <code>/fork</code>。</li>
+<li>重要專案規則寫入 <code>AGENTS.md</code>，工作進度寫入 <code>handoff.md</code>，不要只依賴 AI 的對話記憶。</li>
+</ul>
+</blockquote>
+<p>Codex 與 Claude Code 的管理概念相近，但不能直接套用 Claude Code 的快取保存期限、用量計算方式與所有指令。尤其需要區分「對話歷史」、「工作上下文」、「跨對話記憶」以及「Prompt Cache」。</p>
+<hr/>
+<h2 id="section-1">1. 指令怎麼選：新手速查表</h2>
+<p>以下以 Codex CLI 為主；VS Code 與桌面介面的指令支援情形可能因版本而異。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>你的狀況</th>
+<th>使用指令或方法</th>
+<th>重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開始完全不相關的新任務</td>
+<td><code>/new</code> 或 <code>/clear</code></td>
+<td>建立新對話，避免舊任務干擾</td>
+</tr>
+<tr>
+<td>回到之前的任務</td>
+<td><code>/resume</code></td>
+<td>選擇並接續既有對話</td>
+</tr>
+<tr>
+<td>離開終端機後接續上次工作</td>
+<td><code>codex resume --last</code></td>
+<td>恢復目前目錄最近的對話</td>
+</tr>
+<tr>
+<td>對話太長，但仍在做同一件事</td>
+<td><code>/compact</code></td>
+<td>壓縮上下文，保留重要資訊</td>
+</tr>
+<tr>
+<td>想嘗試另一種解決方案</td>
+<td><code>/fork</code></td>
+<td>複製對話歷史，建立獨立對話</td>
+</tr>
+<tr>
+<td>為對話命名，方便日後尋找</td>
+<td><code>/rename 名稱</code></td>
+<td>不改變原本對話內容</td>
+</tr>
+<tr>
+<td>想知道剩餘上下文與用量</td>
+<td><code>/status</code></td>
+<td>查看 session、context、rate limits 等資訊</td>
+</tr>
+<tr>
+<td>管理跨對話記憶</td>
+<td><code>/memories</code></td>
+<td>設定記憶使用及生成方式</td>
+</tr>
+<tr>
+<td>複雜任務先規劃再動手</td>
+<td><code>/plan</code></td>
+<td>先釐清需求與實作計畫</td>
+</tr>
+<tr>
+<td>檢查目前程式碼修改</td>
+<td><code>/review</code></td>
+<td>審查修改內容及潛在問題</td>
+</tr>
+<tr>
+<td>初始化專案指引</td>
+<td><code>/init</code></td>
+<td>協助建立 <code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>結束 Codex</td>
+<td><code>/exit</code> 或 <code>/quit</code></td>
+<td>離開 CLI，日後可恢復已保存的 session</td>
+</tr>
+</tbody>
+</table></div>
+<p>官方文件：<a href="https://developers.openai.com/codex/cli/slash-commands">Codex CLI commands</a>、<a href="https://developers.openai.com/codex/cli/reference">CLI reference</a>。</p>
+<h3 id="section-2">1.1 Claude Code 與 Codex 指令對照</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Claude Code</th>
+<th>Codex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建立新對話</td>
+<td><code>/clear</code></td>
+<td><code>/new</code>、<code>/clear</code></td>
+</tr>
+<tr>
+<td>繼續舊對話</td>
+<td><code>/resume</code></td>
+<td><code>/resume</code>、<code>codex resume</code></td>
+</tr>
+<tr>
+<td>壓縮上下文</td>
+<td><code>/compact</code></td>
+<td><code>/compact</code></td>
+</tr>
+<tr>
+<td>返回先前對話狀態</td>
+<td><code>/rewind</code></td>
+<td>不應直接視為有完全等價的指令</td>
+</tr>
+<tr>
+<td>分支探索</td>
+<td>依版本支援</td>
+<td><code>/fork</code>、<code>codex fork</code></td>
+</tr>
+<tr>
+<td>查看用量</td>
+<td><code>/usage</code></td>
+<td><code>/status</code>、帳戶用量介面</td>
+</tr>
+<tr>
+<td>查看上下文</td>
+<td><code>/context</code></td>
+<td><code>/status</code></td>
+</tr>
+<tr>
+<td>專案長期指引</td>
+<td><code>CLAUDE.md</code></td>
+<td><code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>跨對話記憶</td>
+<td>Memory</td>
+<td>Memories、<code>/memories</code></td>
+</tr>
+<tr>
+<td>手動工作交接</td>
+<td><code>handoff.md</code></td>
+<td><code>handoff.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>特別注意：</strong> <code>/fork</code> 是複製對話，不等於復原程式碼。若需要隔離不同實作方案，應搭配 Git branch 或 Git worktree。</p>
+<hr/>
+<h2 id="section-3">2. 先搞懂 Session、Context、Memory、Cache 的差異</h2>
+<p>這四個名詞是管理 Codex 最重要的基礎觀念。</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">Session（對話歷史）
+  │ /new、/resume、/fork、/rename
+  ▼
+Context（目前的工作上下文）◀── AGENTS.md、專案檔案、工具結果
+  │ /compact、/status      ◀── 相關 Memory、先前工作的壓縮摘要
+  ▼
+Codex 模型：分析、推理、修改、測試
+  ├── Memory：萃取有用經驗，供未來對話使用
+  └── Prompt Cache：重用共同提示前綴，減少重複處理
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名詞</th>
+<th>白話比喻</th>
+<th>開啟新 Session 後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Session</td>
+<td>一本工作日誌</td>
+<td>建立另一本日誌，舊日誌通常仍保留</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>目前桌面上攤開的資料</td>
+<td>重新建立工作上下文</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>過去累積的工作經驗</td>
+<td>啟用時可能引用相關記憶</td>
+</tr>
+<tr>
+<td>Prompt Cache</td>
+<td>已經處理過資料的暫存</td>
+<td>共同前綴仍可能命中快取</td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>專案工作守則</td>
+<td>依專案位置讀取</td>
+</tr>
+<tr>
+<td><code>handoff.md</code></td>
+<td>工作交接紀錄</td>
+<td>需要指示 Codex 讀取</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>正式的程式碼版本紀錄</td>
+<td>不受對話切換影響</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最重要的觀念：對話保存不代表所有歷史內容都在目前的上下文中；快取過期也不代表對話或記憶消失。</strong></p>
+<hr/>
+<h2 id="section-4">3. Session 管理：何時建立、接續、分支及結束對話</h2>
+<h3 id="section-5">3.1 同一個專案，不代表只能使用一個 Session</h3>
+<p>OpenAI 官方最佳實踐建議，以具有一致目標的工作成果作為對話的劃分單位，而不是整個專案永遠使用同一個對話。參見<a href="https://developers.openai.com/codex/learn/best-practices">Codex Best Practices</a>。</p>
+<p>假設正在開發一套訂單管理系統：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">訂單管理系統專案
+（共用 AGENTS.md、專案文件及程式碼）
+├── Session A：資料庫架構設計
+├── Session B：訂單 API 開發
+├── Session C：折扣計算錯誤修正
+├── Session D：測試與驗收
+└── Session E：部署與環境設定
+</code></pre></div>
+<p>每個 Session 專注於特定目標，但共用同一個專案的正式知識。這樣做可以減少不相關的歷史內容、降低上下文污染，也方便日後尋找與接續特定任務。</p>
+<h3 id="section-6">3.2 什麼時候該開新 Session？</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀況</th>
+<th>建議</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>剛完成資料庫設計，接著要修改 UI</td>
+<td>建立新 Session</td>
+</tr>
+<tr>
+<td>正在修正 API 錯誤，需要繼續測試</td>
+<td>保留原 Session</td>
+</tr>
+<tr>
+<td>已完成程式開發，接著進行獨立程式碼審查</td>
+<td>建立新 Session，避免受原本實作思路影響</td>
+</tr>
+<tr>
+<td>同一個錯誤需要嘗試不同技術方案</td>
+<td><code>/fork</code>，必要時搭配 worktree</td>
+</tr>
+<tr>
+<td>前面經過大量錯誤嘗試，對話開始混亂</td>
+<td>整理有效結論後建立新 Session</td>
+</tr>
+<tr>
+<td>只是臨時想詢問相關的小問題</td>
+<td>支援時使用 <code>/side</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>建立新對話：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">/new
+</code></pre></div>
+<p>建立新對話並清除終端機畫面：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">/clear
+</code></pre></div>
+<p>兩者皆會開啟新的對話，主要差別在於是否先清除目前的終端機畫面。</p>
+<h3 id="section-7">3.3 如何命名與接續工作</h3>
+<p>在 Codex 對話內輸入：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">/rename order-api-discount-bug
+</code></pre></div>
+<p>日後可透過 <code>/resume</code> 選擇要恢復的 Session。</p>
+<p>如果已經關閉 Codex，則在終端機執行：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-bash"># 選擇過去的 Session
+codex resume
+
+# 接續目前工作目錄最近一次對話
+codex resume --last
+
+# 搜尋其他工作目錄的對話
+codex resume --all
+
+# 接續指定名稱的 Session
+codex resume "order-api-discount-bug"
+</code></pre></div>
+<p>建議命名方式：<code>專案-任務-目的</code>。例如：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">order-api-discount-fix
+order-api-unit-test
+order-api-security-review
+order-api-deployment
+</code></pre></div>
+<p>不要所有 Session 都取名為「程式開發」或「修改程式」，否則日後難以辨識。</p>
+<h3 id="section-8">3.4 走錯路怎麼辦？</h3>
+<p>Codex 可使用 <code>/fork</code> 建立另一個探索方向，但它不是 Claude Code <code>/rewind</code> 的直接替代品。</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">原始 Session：共同研究與分析
+        │
+        ├── 原始 Session：方案 A，修正既有架構
+        │
+        └── /fork → 新 Session：方案 B，重新設計架構
+</code></pre></div>
+<p>Fork 複製對話歷史；若要讓兩種程式碼實作互不影響，應另外隔離工作目錄。</p>
+<p>如果已經修改了程式碼，建議先檢查：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-bash">git status
+git diff
+git log --oneline -5
+</code></pre></div>
+<p>確認哪些修改屬於 Codex、哪些是自己的修改，再決定如何復原。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>想處理的問題</th>
+<th>使用方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保留原本的對話，另試新方法</td>
+<td><code>/fork</code></td>
+</tr>
+<tr>
+<td>不想讓錯誤分析繼續干擾</td>
+<td><code>/new</code>，只帶入有效結論</td>
+</tr>
+<tr>
+<td>想隔離不同實作方案</td>
+<td>Git branch、Git worktree</td>
+</tr>
+<tr>
+<td>想復原程式碼</td>
+<td>檢查 Git diff 後，選擇適當的 Git 復原方式</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要為了清除 AI 的錯誤修改，就直接使用 <code>git reset --hard</code>，以免一併刪除自己尚未提交的工作成果。</p>
+<h3 id="section-9">3.5 對話完成後：封存還是刪除？</h3>
+<p>新版 CLI 若支援下列操作，可按需使用：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指令</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/exit</code></td>
+<td>結束目前 CLI 操作</td>
+</tr>
+<tr>
+<td><code>/archive</code></td>
+<td>封存對話，保留歷史紀錄</td>
+</tr>
+<tr>
+<td><code>/delete</code></td>
+<td>永久刪除對話紀錄；注意相關衍生對話可能受到影響</td>
+</tr>
+</tbody>
+</table></div>
+<p>支援時亦可在終端機操作：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-bash">codex archive "order-api-discount-bug"
+codex unarchive "order-api-discount-bug"
+</code></pre></div>
+<p><strong>一般任務完成後建議封存，而不是刪除。</strong> 刪除 Session 也不等於刪除已寫入專案的檔案或清除所有衍生記憶。執行刪除前應確認本機版本的實際行為。參見<a href="https://developers.openai.com/codex/cli/slash-commands">CLI 指令</a>及<a href="https://developers.openai.com/codex/cli/reference">CLI reference</a>。</p>
+<hr/>
+<h2 id="section-10">4. Context 管理：如何避免上下文越來越肥</h2>
+<h3 id="section-11">4.1 Context 為什麼會一直增加？</h3>
+<p>Codex 執行程式開發時，除了你輸入的提示詞，也可能累積讀取的程式碼、測試結果、錯誤訊息、工具輸出、專案規則及歷次修改討論。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>工作階段</th>
+<th style="text-align:right">上下文使用量（示意）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>剛開始任務</td>
+<td style="text-align:right">15%</td>
+</tr>
+<tr>
+<td>讀取相關程式碼</td>
+<td style="text-align:right">35%</td>
+</tr>
+<tr>
+<td>實作與測試</td>
+<td style="text-align:right">60%</td>
+</tr>
+<tr>
+<td>反覆除錯與修正</td>
+<td style="text-align:right">88%</td>
+</tr>
+<tr>
+<td>執行 <code>/compact</code> 後</td>
+<td style="text-align:right">29%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>以上百分比僅為概念示意，並非 Codex 實測數據或固定壓縮比例。</p>
+</blockquote>
+<p>Context 越長，不一定代表 AI 越了解任務。若其中包含大量已過時的資訊或失敗嘗試，反而可能影響判斷品質。</p>
+<h3 id="section-12">4.2 使用 <code>/status</code> 查看狀態</h3>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">/status
+</code></pre></div>
+<p>可檢查目前模型、Session、工作目錄、權限、token 使用情形及可取得的額度資訊。</p>
+<p>新版 CLI 若支援，還可以使用 <code>/statusline</code> 自訂終端機底部狀態列。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model + Reasoning</td>
+<td>確認目前模型及推理強度</td>
+</tr>
+<tr>
+<td>Context stats</td>
+<td>監控上下文使用量</td>
+</tr>
+<tr>
+<td>Rate limits</td>
+<td>確認剩餘使用額度</td>
+</tr>
+<tr>
+<td>Git branch</td>
+<td>避免在錯誤分支修改程式</td>
+</tr>
+<tr>
+<td>Token counters</td>
+<td>觀察 token 使用情形</td>
+</tr>
+<tr>
+<td>Session ID</td>
+<td>方便接續及追蹤</td>
+</tr>
+<tr>
+<td>Current directory</td>
+<td>確認目前專案位置</td>
+</tr>
+</tbody>
+</table></div>
+<p>狀態列排版示意：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">Codex | Reasoning: Medium
+feature/order-api | Context 68% left
+Session ID: example-session | Rate limits: 75% left
+</code></pre></div>
+<p>實際顯示項目依版本、登入方式與模型而異。參見<a href="https://developers.openai.com/codex/cli/slash-commands">CLI 指令</a>。</p>
+<h3 id="section-13">4.3 什麼時候使用 <code>/compact</code>？</h3>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">/compact
+</code></pre></div>
+<p>Codex 會將先前工作內容整理成較精簡的上下文，降低後續對話的 context 負擔。Codex 本身也具備自動壓縮機制。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀況</th>
+<th>是否適合壓縮</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任務相同，但已進行大量討論</td>
+<td>適合</td>
+</tr>
+<tr>
+<td>已完成一個階段，準備進入下一階段</td>
+<td>適合</td>
+</tr>
+<tr>
+<td>累積大量測試紀錄及工具輸出</td>
+<td>適合</td>
+</tr>
+<tr>
+<td>即將開始完全不相關的新任務</td>
+<td>不適合，直接 <code>/new</code></td>
+</tr>
+<tr>
+<td>重要結論還沒有保存</td>
+<td>先保存，再壓縮</td>
+</tr>
+<tr>
+<td>對話很短且運作正常</td>
+<td>不需要</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-14">4.4 壓縮前建議使用的提示詞</h3>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">接下來準備壓縮目前的上下文。
+
+請先整理並保存以下內容至 handoff.md：
+
+1. 目前任務目標與驗收標準。
+2. 已確認的重要事實。
+3. 已完成的程式修改。
+4. 重要技術決策及原因。
+5. 已執行的測試與實際結果。
+6. 已排除的錯誤原因及失敗方法。
+7. 尚未完成的事項。
+8. 下一步應執行的工作。
+
+不要保存重複討論、完整工具輸出及無關資訊。
+請區分已驗證事實、尚未驗證事項與推測。
+</code></pre></div>
+<p>確認檔案內容後，再執行 <code>/compact</code>。這比完全依賴自動摘要更容易保留重要技術決策。</p>
+<h3 id="section-15">4.5 Context 使用量管理建議</h3>
+<p>以下是建議性的操作門檻，並非 OpenAI 官方規定。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Context 已使用比例</th>
+<th>建議做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0%～50%</td>
+<td>正常使用</td>
+</tr>
+<tr>
+<td>50%～75%</td>
+<td>注意是否累積過多無關內容</td>
+</tr>
+<tr>
+<td>75%～90%</td>
+<td>視任務進度考慮保存成果及壓縮</td>
+</tr>
+<tr>
+<td>90% 以上</td>
+<td>優先保存重要狀態，評估壓縮或開啟新 Session</td>
+</tr>
+</tbody>
+</table></div>
+<p>不必每次達到某個百分比就強制壓縮。真正應該關注的是任務是否仍然聚焦，以及 Codex 是否開始忽略先前要求、反覆詢問或重複執行已完成的工作。</p>
+<hr/>
+<h2 id="section-16">5. Memory 管理：如何讓 Codex 跨 Session 記得重要資訊</h2>
+<p>Codex 的長期知識管理，建議採用三個層次。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>層次</th>
+<th>文件或功能</th>
+<th>管理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一層：長期工作規則</td>
+<td><code>AGENTS.md</code></td>
+<td>人工管理、可納入 Git 版控</td>
+</tr>
+<tr>
+<td>第二層：任務最新狀態</td>
+<td><code>handoff.md</code></td>
+<td>由 AI 整理、人員確認</td>
+</tr>
+<tr>
+<td>第三層：累積工作經驗</td>
+<td>Codex Memories</td>
+<td>系統自動生成，不保證完整或即時</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-17">5.1 <code>AGENTS.md</code>：專案的長期工作守則</h3>
+<p><code>AGENTS.md</code> 是 Codex 用來取得持久性專案指引的重要文件，角色類似 Claude Code 的 <code>CLAUDE.md</code>。</p>
+<p>可先執行 <code>/init</code> 產生初始文件，再依實際需求調整。</p>
+<p>Codex 支援全域及專案層級的指引，例如：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">~/.codex/
+└── AGENTS.md           # 全域工作規則
+
+my-project/
+├── AGENTS.md           # 專案工作規則
+├── README.md
+├── backend/
+│   ├── AGENTS.md       # 後端專屬規則
+│   └── src/
+└── frontend/
+    ├── AGENTS.md       # 前端專屬規則
+    └── src/
+</code></pre></div>
+<p>Codex 依工作位置建立適用的指引鏈，較深入目錄的指引會後載入。修改指引後，建議重新啟動對話或明確要求重新讀取，避免繼續使用舊規則。</p>
+<p>官方設定 <code>project_doc_max_bytes</code> 預設限制為 32 KiB，因此不宜將所有專案知識都塞進 <code>AGENTS.md</code>。參見<a href="https://developers.openai.com/codex/guides/agents-md">AGENTS.md 官方指南</a>。</p>
+<h3 id="section-18">5.2 <code>AGENTS.md</code> 範本</h3>
+<p>以下可直接複製使用。</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-markdown"># AGENTS.md
+
+## 1. 專案目標
+
+本專案的用途、服務對象與主要功能。
+
+## 2. 技術環境
+
+- Python 3.12
+- pytest
+- Git
+- Docker（如適用）
+
+## 3. 開發原則
+
+- 修改前先閱讀相關程式碼與文件。
+- 優先採用最小必要修改。
+- 不修改與本次任務無關的功能。
+- 不覆蓋使用者尚未提交的修改。
+- 不任意新增第三方套件。
+
+## 4. 驗證要求
+
+- 先確認需求與預期行為。
+- 修正錯誤時應建立可重現的測試。
+- 修改後執行相關測試。
+- 不得將未執行的測試宣稱為通過。
+- 區分已驗證結果、推測及未驗證事項。
+
+## 5. 文件管理
+
+- README.md：專案使用與環境說明。
+- docs/：正式需求及技術文件。
+- handoff.md：目前任務的工作交接。
+- 重要架構決策應寫入正式文件。
+
+## 6. 任務完成條件
+
+- 已完成指定需求。
+- 已檢查程式碼差異。
+- 已完成必要測試。
+- 已說明未解決問題與風險。
+
+## 7. 工作交接
+
+長時間工作或階段性任務結束前，
+如仍有未完成事項，依使用者指示更新 handoff.md。
+</code></pre></div>
+<p>這份文件的目的，是讓 Codex 即使進入新的 Session，也能依循相同的開發及驗證標準。</p>
+<h3 id="section-19">5.3 啟用 Codex 原生 Memories</h3>
+<p>原指南所述的 Codex 本機記憶功能預設為關閉，且可能受企業工作空間管理設定限制。啟用前請確認版本與工作空間政策。</p>
+<p>CLI 使用者可編輯：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">~/.codex/config.toml
+</code></pre></div>
+<p>Windows 通常位於：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">%USERPROFILE%\.codex\config.toml
+</code></pre></div>
+<p>設定範例（適用於支援這些設定鍵的版本）：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-toml">[features]
+memories = true
+
+[memories]
+generate_memories = true
+use_memories = true
+</code></pre></div>
+<p>若原本已有相同的 TOML 區段，應合併設定，不要重複建立區段。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>設定</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>features.memories</code></td>
+<td>啟用原生記憶功能</td>
+</tr>
+<tr>
+<td><code>generate_memories</code></td>
+<td>允許新對話成為記憶生成來源</td>
+</tr>
+<tr>
+<td><code>use_memories</code></td>
+<td>允許未來對話使用既有記憶</td>
+</tr>
+</tbody>
+</table></div>
+<p>啟用後可以在支援的 CLI 對話中執行：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">/memories
+</code></pre></div>
+<p>管理目前對話是否使用既有記憶，以及是否允許這次對話成為未來記憶的來源。</p>
+<p>本機記憶資料可能位於 <code>~/.codex/memories/</code>，或新版記憶儲存目錄 <code>~/.codex/memories_v2/</code>。實際位置依版本及 <code>CODEX_HOME</code> 設定而異，不應將內部儲存路徑視為固定介面。</p>
+<h3 id="section-20">5.4 原生 Memory 有哪些限制？</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>即時性</td>
+<td>結束對話後不一定立即生成記憶</td>
+</tr>
+<tr>
+<td>完整性</td>
+<td>並非每個對話及所有細節都會保存</td>
+</tr>
+<tr>
+<td>正確性</td>
+<td>過往經驗可能已不符合目前程式碼</td>
+</tr>
+<tr>
+<td>可攜性</td>
+<td>本機記憶不應假設會自動跨電腦、帳號或工作環境同步</td>
+</tr>
+<tr>
+<td>用量</td>
+<td>背景記憶生成可能使用額度，接近限制時可能略過</td>
+</tr>
+<tr>
+<td>安全性</td>
+<td>不應保存密碼、API key、機敏資料及其他不必要的秘密</td>
+</tr>
+</tbody>
+</table></div>
+<p>Codex 本機 Memories 與一般 ChatGPT 網頁版的 Memory 是不同的儲存與管理機制。IDE 擴充套件則使用所連接 Codex 主機的本機記憶。參見<a href="https://developers.openai.com/codex/memories">Codex Memories</a>及<a href="https://learn.chatgpt.com/docs/config-file/config-reference">Configuration Reference</a>。</p>
+<p><strong>原生 Memory 是輔助工具，不應取代正式專案文件。</strong></p>
+<h3 id="section-21">5.5 哪些資訊應該放在哪裡？</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>資訊</th>
+<th>建議存放位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程式碼撰寫規範</td>
+<td><code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>測試及驗收標準</td>
+<td><code>AGENTS.md</code>、正式驗證文件</td>
+</tr>
+<tr>
+<td>專案安裝與操作方法</td>
+<td><code>README.md</code></td>
+</tr>
+<tr>
+<td>正式需求</td>
+<td><code>docs/specification.md</code></td>
+</tr>
+<tr>
+<td>架構決策與原因</td>
+<td><code>docs/decisions/</code></td>
+</tr>
+<tr>
+<td>本次任務做到哪裡</td>
+<td><code>handoff.md</code></td>
+</tr>
+<tr>
+<td>接下來要完成的工作</td>
+<td><code>handoff.md</code>、Issue</td>
+</tr>
+<tr>
+<td>曾經嘗試失敗的方法</td>
+<td><code>handoff.md</code> 或除錯紀錄</td>
+</tr>
+<tr>
+<td>長期使用偏好及過往經驗</td>
+<td>Codex Memories</td>
+</tr>
+<tr>
+<td>API key、密碼</td>
+<td>核准的秘密管理機制</td>
+</tr>
+<tr>
+<td>程式碼修改歷程</td>
+<td>Git</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="section-22">6. Prompt Cache 與省用量管理</h2>
+<h3 id="section-23">6.1 什麼是 Prompt Cache？</h3>
+<p>假設第一輪 Codex 需要處理大量專案資訊，第二輪又使用了相同的提示前綴，OpenAI 的快取機制可以重用部分已處理的內容。</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">第一輪：初次處理
+[系統規則] [專案資料] [任務 A]
+
+第二輪：共同前綴可能命中快取
+[系統規則] [專案資料] [任務 A] [新問題]
+ └────────── 可能重用快取 ──────────┘  新處理
+</code></pre></div>
+<p>是否實際命中快取，取決於模型、請求內容及服務端機制。OpenAI 官方工程文章說明，Codex 在設計上會盡可能維持系統指引及工具定義等提示前綴的穩定性，以提高快取重用效率。參見 <a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">Prompt Caching 201</a>。</p>
+<h3 id="section-24">6.2 哪些動作可能影響快取？</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>可能影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一 Session 持續討論相關任務</td>
+<td>有利於重用共同前綴</td>
+</tr>
+<tr>
+<td>中途切換模型</td>
+<td>可能降低快取重用</td>
+</tr>
+<tr>
+<td>改變大量系統指引</td>
+<td>可能改變提示前綴</td>
+</tr>
+<tr>
+<td><code>/compact</code></td>
+<td>可能因歷史摘要化而改變前綴</td>
+</tr>
+<tr>
+<td><code>/new</code>、<code>/clear</code></td>
+<td>捨棄舊任務上下文，但共同的穩定前綴仍可能重用</td>
+</tr>
+<tr>
+<td>修改工具配置</td>
+<td>可能影響快取</td>
+</tr>
+<tr>
+<td>長時間沒有使用</td>
+<td>快取可能過期</td>
+</tr>
+<tr>
+<td>調整 reasoning effort</td>
+<td>依模型及實際請求方式而異</td>
+</tr>
+</tbody>
+</table></div>
+<p>不是所有 Context 變動都會導致快取完全失效，也不能假設相同 Session 就必定命中快取。</p>
+<h3 id="section-25">6.3 Codex 快取可以保存多久？</h3>
+<p>這是與 Claude Code 指南不同的地方。</p>
+<p>OpenAI API 官方文件的快取保存方式會隨模型世代與設定而異，例如舊版記憶體快取、延長保留快取，以及新版模型的 TTL 設定。</p>
+<p>但是，<strong>不能將 API 文件中的快取保存時間直接視為 ChatGPT 訂閱版 Codex CLI 的固定快取期限。</strong></p>
+<p>原指南查閱的官方資料並未提供一個適用所有 Codex 使用方式的統一保存期限，也不能直接套用 Claude Code 的「訂閱一小時、API 五分鐘」規則。參見 <a href="https://developers.openai.com/api/docs/guides/prompt-caching">Prompt Caching</a>。</p>
+<p>因此，不建議單純為了維持快取而定時發送無意義訊息。</p>
+<h3 id="section-26">6.4 Context 額度與方案用量是不同的</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>意義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context Window</td>
+<td>模型目前可處理的上下文容量</td>
+</tr>
+<tr>
+<td>Rate Limit</td>
+<td>特定期間內可使用的額度</td>
+</tr>
+<tr>
+<td>Usage Credits</td>
+<td>依方案規則額外使用的點數</td>
+</tr>
+<tr>
+<td>Cached Input</td>
+<td>命中快取的輸入 token</td>
+</tr>
+<tr>
+<td>Uncached Input</td>
+<td>需要重新處理的輸入 token</td>
+</tr>
+<tr>
+<td>Output Tokens</td>
+<td>模型生成內容所使用的 token</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，執行 <code>/compact</code> 可以釋放 Context 空間，但不會把已經消耗的方案額度歸還給你。</p>
+<h3 id="section-27">6.5 訂閱方案與 API key 的差異</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ChatGPT 帳號登入</th>
+<th>API key 登入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用量管理</td>
+<td>依方案及工作空間規則</td>
+<td>依 API 模型費率及帳戶限制</td>
+</tr>
+<tr>
+<td>查詢方式</td>
+<td><code>/status</code>、帳戶 Usage 頁面</td>
+<td>API Usage Dashboard 等</td>
+</tr>
+<tr>
+<td>快取計費</td>
+<td>依方案適用規則</td>
+<td>依模型 cached-input 費率</td>
+</tr>
+<tr>
+<td>重要考量</td>
+<td>是否接近方案額度</td>
+<td>實際 token 成本及帳戶預算</td>
+</tr>
+</tbody>
+</table></div>
+<p>原指南提及 2026 年 12 月起部分方案的 ChatGPT 與 Codex 共用用量機制調整；實際適用時間及額度仍應以官方公告及帳戶顯示為準。</p>
+<p>官方查詢入口：</p>
+<ul>
+<li><a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits">ChatGPT 與 Codex 用量限制說明</a></li>
+<li><a href="https://platform.openai.com/usage">OpenAI API Usage Dashboard</a></li>
+<li><a href="https://openai.com/api/pricing/">OpenAI API Pricing</a></li>
+</ul>
+<hr/>
+<h2 id="section-28">7. 離開很久、隔天接續：handoff.md</h2>
+<h3 id="section-29">7.1 離開多久，應該怎麼做？</h3>
+<p>Codex 不需要因為離開一段時間，就強制清除原 Session。應優先考慮任務完成程度、對話長度，以及重要資料是否已經保存。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>狀況</th>
+<th>建議做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>暫時離開幾分鐘</td>
+<td>直接保留 Session</td>
+</tr>
+<tr>
+<td>午休後回來</td>
+<td>視原對話長度直接接續</td>
+</tr>
+<tr>
+<td>隔天繼續尚未完成的任務</td>
+<td>離開前保存交接，回來使用 <code>/resume</code></td>
+</tr>
+<tr>
+<td>隔天繼續，但原對話已經非常長</td>
+<td>建立新 Session，讀取 <code>handoff.md</code></td>
+</tr>
+<tr>
+<td>離開數天，期間其他人可能修改程式碼</td>
+<td>先讀取交接文件並檢查 Git 狀態</td>
+</tr>
+<tr>
+<td>換電腦、帳號或 AI 工具</td>
+<td>使用正式專案文件及 <code>handoff.md</code> 接續</td>
+</tr>
+<tr>
+<td>任務已全部完成</td>
+<td>保存正式成果，封存或結束 Session</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-30">7.2 離開前：工作交接提示詞</h3>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">我要暫停目前的工作，之後再接續。
+
+請將目前工作狀態整理至專案根目錄的 handoff.md，
+讓一個完全沒有看過本次對話的新 AI Session，
+也能正確接續工作。
+
+請包含：
+
+1. 任務目標及完成標準。
+2. 目前工作狀態。
+3. 已完成事項。
+4. 尚未完成事項。
+5. 下一步具體工作。
+6. 已修改的檔案及用途。
+7. 重要技術決策與原因。
+8. 失敗過的方法及失敗原因。
+9. 已執行的測試及實際結果。
+10. 未驗證事項及假設。
+11. Git branch、HEAD commit、未提交修改。
+12. 注意事項及不可修改的範圍。
+
+要求：
+
+- 只記錄與後續工作有關的資訊。
+- 區分已驗證事實、推測及尚未驗證事項。
+- 不保存完整日誌或重複的對話內容。
+- 不記錄 API key、密碼及機敏資料。
+- 內容盡量控制在一至兩頁。
+- 下一步必須具體到可立即執行。
+
+除 handoff.md 外，不要修改其他專案檔案。
+完成後提供交接摘要供我確認。
+</code></pre></div>
+<h3 id="section-31">7.3 <code>handoff.md</code> 通用範本</h3>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-markdown"># Handoff：專案或任務名稱
+
+&gt; 更新日期：YYYY-MM-DD HH:MM
+&gt; Session 名稱：
+&gt; 工作狀態：進行中／待驗證／待確認／已完成
+
+## 1. 任務目標
+
+說明本次任務及完成標準。
+
+## 2. 目前狀態
+
+用一至三句話說明工作做到哪裡。
+
+## 3. Git 狀態
+
+- Branch：
+- HEAD commit：
+- 未提交修改：
+- 工作目錄：
+
+## 4. 已完成事項
+
+- [x] 已完成事項 A
+- [x] 已完成事項 B
+
+## 5. 下一步
+
+1. 第一個可立即執行的工作。
+2. 完成後應執行的工作。
+
+## 6. 待辦事項
+
+- [ ] 待辦事項 A
+- [ ] 待辦事項 B
+
+## 7. 已修改檔案
+
+| 檔案路徑 | 修改內容 | 狀態 |
+|---|---|---|
+| src/example.py | 修正邏輯 | 待測試 |
+
+## 8. 技術決策
+
+- 決策：
+- 原因：
+- 影響範圍：
+
+## 9. 已排除的方法
+
+| 嘗試方法 | 失敗原因 |
+|---|---|
+| 方法 A | 實際錯誤或驗證結果 |
+
+## 10. 驗證結果
+
+| 驗證指令 | 預期結果 | 實際結果 |
+|---|---|---|
+| pytest -q | 全部通過 | 尚未執行 |
+
+## 11. 未驗證事項與假設
+
+- 尚未驗證：
+- 假設：
+- 潛在風險：
+
+## 12. 注意事項
+
+- 不可修改的檔案：
+- 特殊環境設定：
+- 需要使用者決策的事項：
+</code></pre></div>
+<h3 id="section-32">7.4 回來後：接續原 Session</h3>
+<p>如果原對話仍然清楚，可直接接續。</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-bash">codex resume --last
+</code></pre></div>
+<p>接著輸入：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">請先閱讀 handoff.md，並檢查目前 Git 狀態。
+
+確認原本的工作進度是否與實際程式碼相符，
+列出任何不一致之處，並告訴我下一步應做什麼。
+
+暫時不要修改檔案，等待我確認。
+</code></pre></div>
+<h3 id="section-33">7.5 回來後：使用全新 Session 接續</h3>
+<p>如果原對話已經很長，或包含大量無效的嘗試，建議開啟新 Session：<code>/new</code>。</p>
+<p>接著使用下列提示詞：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">你正在接手一個尚未完成的專案任務。
+
+請先完成以下接手程序：
+
+1. 閱讀適用的 AGENTS.md。
+2. 閱讀 README.md 及 handoff.md。
+3. 執行 git status、git diff。
+4. 確認目前 branch 與 HEAD commit。
+5. 檢查交接文件所述的工作狀態，
+   是否與實際檔案內容一致。
+6. 摘要說明任務目標、已完成事項及下一步。
+7. 列出不一致、未驗證事項及潛在風險。
+
+如果交接文件與實際程式碼不一致，
+以可驗證的現況為準，並說明差異。
+
+本階段僅進行唯讀檢查，不修改程式碼。
+等待我確認後，再從下一步開始執行。
+</code></pre></div>
+<p>這個方法不只適用於 Codex，也適用於 Claude Code 等其他能讀取及操作專案的 AI Agent。</p>
+<hr/>
+<h2 id="section-34">8. 建議的專案知識管理架構</h2>
+<p>若希望 AI 不依賴特定 Session 就能接手專案，可以建立以下文件架構。</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">my-project/
+│
+├── AGENTS.md
+├── README.md
+├── handoff.md
+├── .gitignore
+│
+├── docs/
+│   ├── specification.md
+│   ├── architecture.md
+│   ├── decisions/
+│   └── verification/
+│       ├── verification_guide.md
+│       └── test_plan.md
+│
+├── src/
+├── tests/
+└── scripts/
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>功能</th>
+<th>更新時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>AI 長期工作規範</td>
+<td>規則變更時</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>專案使用說明</td>
+<td>功能及環境變更時</td>
+</tr>
+<tr>
+<td><code>handoff.md</code></td>
+<td>目前任務交接</td>
+<td>暫停、切換或階段結束時</td>
+</tr>
+<tr>
+<td><code>specification.md</code></td>
+<td>正式需求與驗收標準</td>
+<td>需求變更時</td>
+</tr>
+<tr>
+<td><code>architecture.md</code></td>
+<td>系統架構</td>
+<td>架構變更時</td>
+</tr>
+<tr>
+<td><code>decisions/</code></td>
+<td>重要決策與原因</td>
+<td>技術決策確立時</td>
+</tr>
+<tr>
+<td><code>verification_guide.md</code></td>
+<td>驗證方法與規則</td>
+<td>驗證流程變更時</td>
+</tr>
+<tr>
+<td><code>test_plan.md</code></td>
+<td>測試項目及預期結果</td>
+<td>測試需求變更時</td>
+</tr>
+</tbody>
+</table></div>
+<p>這種架構可以將 AI 的 Session 從「唯一的知識保存場所」，轉變為「可以替換的工作環境」。即使原 Session 遺失、更換帳號，或改用其他 AI 工具，只要專案文件與程式碼仍然完整，就能重建必要的工作上下文。</p>
+<hr/>
+<h2 id="section-35">9. 七個省用量的好習慣</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>習慣</th>
+<th>適合時機</th>
+<th>不建議的做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 一個 Session 專注一個目標</td>
+<td>開始新任務時</td>
+<td>整個專案永遠使用同一對話</td>
+</tr>
+<tr>
+<td>2. 善用 <code>/compact</code></td>
+<td>同一任務的上下文過長</td>
+<td>每次對話都壓縮</td>
+</tr>
+<tr>
+<td>3. 善用 <code>/resume</code></td>
+<td>尚未完成的工作</td>
+<td>盲目接續混亂的舊對話</td>
+</tr>
+<tr>
+<td>4. 善用 <code>/fork</code></td>
+<td>嘗試替代方案</td>
+<td>誤以為會自動復原程式碼</td>
+</tr>
+<tr>
+<td>5. 精簡 <code>AGENTS.md</code></td>
+<td>建立及維護專案規則</td>
+<td>將所有技術文件塞進指引</td>
+</tr>
+<tr>
+<td>6. 選擇適當推理強度</td>
+<td>依任務複雜度調整</td>
+<td>所有任務都使用最高強度</td>
+</tr>
+<tr>
+<td>7. 保存工作交接</td>
+<td>長時間工作及重要階段結束</td>
+<td>依賴 AI 自己記住全部內容</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-36">9.1 提示詞只提供必要的上下文</h3>
+<p>不佳的提示詞：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">請讀取整個專案所有檔案，
+找出程式的所有問題並予以修正。
+</code></pre></div>
+<p>較佳的提示詞：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">請檢查 src/order_service.py 的折扣計算問題。
+
+重現條件：
+同一使用者同時送出兩筆訂單，
+第二筆偶爾沒有套用折扣。
+
+優先檢查折扣計算、快取及相關測試程式。
+如有必要，再擴大檢查範圍。
+
+完成條件：
+建立可重現測試、找出根因、修正問題，
+並提供測試結果。
+</code></pre></div>
+<p>明確指定目標、範圍、限制及驗收條件，可以減少無效搜尋、反覆確認與不必要的修改。</p>
+<h3 id="section-37">9.2 依任務選擇 Reasoning Effort</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>任務</th>
+<th>建議推理強度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>簡單文字修改</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>README 文件調整</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>一般功能開發</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>SQL、API 邏輯除錯</td>
+<td>Medium～High</td>
+</tr>
+<tr>
+<td>跨模組問題分析</td>
+<td>High</td>
+</tr>
+<tr>
+<td>競態條件、複雜架構設計</td>
+<td>High 或 Extra High</td>
+</tr>
+</tbody>
+</table></div>
+<p>上述為實務建議，實際選項依模型支援情形而異。更高的推理強度不一定適合所有任務。</p>
+<h3 id="section-38">9.3 避免大量工具輸出占用 Context</h3>
+<p>例如，請 Codex 分析日誌時：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">請不要將完整日誌載入對話。
+
+先搜尋 ERROR、Exception、Traceback 等相關紀錄，
+再讀取必要的前後文。
+
+如需保留完整分析結果，請寫入檔案，
+對話中僅呈現重要結論及相關行號。
+</code></pre></div>
+<p>這對大型日誌、資料庫輸出、測試報告及大型原始碼專案特別有幫助。</p>
+<hr/>
+<h2 id="section-39">10. Session 管理決策流程圖</h2>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-text">準備進行下一步工作
+  │
+  ├─ 是否與原任務有關？
+  │   ├─ 否 → 保存必要結論 → /new
+  │   └─ 是 ↓
+  │
+  ├─ 想嘗試其他解決方案？
+  │   ├─ 是 → /fork（必要時使用 Git worktree）
+  │   └─ 否 ↓
+  │
+  ├─ Context 是否過長？
+  │   ├─ 是 → 保存重要資訊 → /compact
+  │   └─ 否 ↓
+  │
+  └─ 是否要暫停工作？
+      ├─ 是 → 更新 handoff.md → /exit → 回來 /resume
+      └─ 否 → 保留 Session，繼續工作
+</code></pre></div>
+<hr/>
+<h2 id="section-40">11. 每日及每週檢查清單</h2>
+<h3 id="section-41">11.1 每天開始工作前</h3>
+<ul class="task-list">
+<li class="task-item"><label><input type="checkbox"/>確認目前專案目錄及 Git branch。</label></li>
+<li class="task-item"><label><input type="checkbox"/>判斷應建立新 Session 或恢復舊 Session。</label></li>
+<li class="task-item"><label><input type="checkbox"/>必要時閱讀 AGENTS.md、handoff.md。</label></li>
+<li class="task-item"><label><input type="checkbox"/>確認任務目標、限制及驗收條件。</label></li>
+</ul>
+<h3 id="section-42">11.2 每天結束工作前</h3>
+<ul class="task-list">
+<li class="task-item"><label><input type="checkbox"/>完成目前可獨立驗證的工作階段。</label></li>
+<li class="task-item"><label><input type="checkbox"/>檢查 Git diff 及測試結果。</label></li>
+<li class="task-item"><label><input type="checkbox"/>保存重要技術決策與未完成事項。</label></li>
+<li class="task-item"><label><input type="checkbox"/>必要時更新 handoff.md。</label></li>
+<li class="task-item"><label><input type="checkbox"/>命名、封存或結束 Session。</label></li>
+</ul>
+<h3 id="section-43">11.3 每週檢查</h3>
+<ul class="task-list">
+<li class="task-item"><label><input type="checkbox"/>使用 /status 及帳戶 Usage 頁面查看用量。</label></li>
+<li class="task-item"><label><input type="checkbox"/>檢查 AGENTS.md 是否有過時或重複規則。</label></li>
+<li class="task-item"><label><input type="checkbox"/>檢查不必要的 MCP、Plugin 或 Skills。</label></li>
+<li class="task-item"><label><input type="checkbox"/>整理已完成的 Session 及過期交接文件。</label></li>
+<li class="task-item"><label><input type="checkbox"/>檢查 Memories 設定及資訊安全。</label></li>
+</ul>
+<hr/>
+<h2 id="section-44">12. 名詞白話對照</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>名詞</th>
+<th>白話說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token</td>
+<td>AI 處理及生成資訊的計量單位</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>一項工作的對話歷程</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>AI 目前可取得的工作資訊</td>
+</tr>
+<tr>
+<td>Context Window</td>
+<td>一次可處理的上下文容量</td>
+</tr>
+<tr>
+<td>Compaction</td>
+<td>將過去工作內容壓縮為較精簡的資訊</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>跨對話保存與重用的有用經驗</td>
+</tr>
+<tr>
+<td>Prompt Cache</td>
+<td>重用已處理的提示前綴</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td>快取保存期限</td>
+</tr>
+<tr>
+<td>Reasoning Effort</td>
+<td>模型投入的推理強度</td>
+</tr>
+<tr>
+<td>Rate Limit</td>
+<td>特定期間可使用的額度限制</td>
+</tr>
+<tr>
+<td>Resume</td>
+<td>恢復原本的對話</td>
+</tr>
+<tr>
+<td>Fork</td>
+<td>從原本的對話複製出新對話</td>
+</tr>
+<tr>
+<td>Handoff</td>
+<td>工作交接紀錄</td>
+</tr>
+<tr>
+<td>AGENTS.md</td>
+<td>提供 AI Agent 的專案工作規則</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>AI 連接外部工具及資料的標準協定</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>可重複使用的專業任務流程</td>
+</tr>
+<tr>
+<td>Git Worktree</td>
+<td>讓不同工作分支使用獨立工作目錄</td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="section-45">13. 最終速查表</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>使用情境</th>
+<th>建議操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我要開始新任務</td>
+<td><code>/new</code></td>
+</tr>
+<tr>
+<td>我要接續昨天的工作</td>
+<td><code>codex resume --last</code></td>
+</tr>
+<tr>
+<td>我要尋找之前的任務</td>
+<td><code>/resume</code></td>
+</tr>
+<tr>
+<td>我要讓對話變短</td>
+<td><code>/compact</code></td>
+</tr>
+<tr>
+<td>我要嘗試另一種做法</td>
+<td><code>/fork</code></td>
+</tr>
+<tr>
+<td>我要問臨時的小問題</td>
+<td><code>/side</code>（支援時）</td>
+</tr>
+<tr>
+<td>我要知道剩餘上下文及額度</td>
+<td><code>/status</code></td>
+</tr>
+<tr>
+<td>我要持續顯示上下文資訊</td>
+<td><code>/statusline</code>（支援時）</td>
+</tr>
+<tr>
+<td>我要設定專案長期規則</td>
+<td><code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>我要使用跨 Session 記憶</td>
+<td><code>/memories</code>（支援且啟用時）</td>
+</tr>
+<tr>
+<td>我要暫停並交接工作</td>
+<td>更新 <code>handoff.md</code></td>
+</tr>
+<tr>
+<td>我要整理已完成的對話</td>
+<td><code>/archive</code>（支援時）</td>
+</tr>
+<tr>
+<td>我要換電腦、帳號或 AI 工具</td>
+<td>攜帶專案文件、Git 及 <code>handoff.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr/>
+<h2 id="section-46">14. 核心觀念總結</h2>
+<h3 id="section-47">從管理 AI 對話，進階到管理專案知識</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>階段</th>
+<th>核心做法</th>
+<th>效益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Level 1｜初階使用</td>
+<td>所有資訊都放在同一個對話</td>
+<td>高度依賴歷史對話，切換工作與接手較困難</td>
+</tr>
+<tr>
+<td>Level 2｜Session 管理</td>
+<td>善用 New、Resume、Compact、Fork</td>
+<td>依任務管理對話，降低無關上下文</td>
+</tr>
+<tr>
+<td>Level 3｜Context Engineering</td>
+<td>AGENTS.md ＋ Memory ＋ Handoff</td>
+<td>讓不同 Session 可以共享規則及接續工作</td>
+</tr>
+<tr>
+<td>Level 4｜可持續的 AI 輔助開發</td>
+<td>正式需求 ＋ 專案知識 ＋ Git ＋ 自動化驗證</td>
+<td>不依賴單一 AI 工具、帳號或 Session，且工作成果可以獨立驗證</td>
+</tr>
+</tbody>
+</table></div>
+<p>真正成熟的 Codex 使用方式，不是想辦法讓一個 Session 永遠不結束，而是建立一套機制，讓任何新的 Session 都能快速、正確、安全地接續工作。</p>
+<p><strong>Session 可以替換、Context 可以重建、Cache 可以過期、Memory 可以遺漏，但正式的專案知識與經過驗證的工作成果必須保存下來。</strong></p>
+<hr/>
+<h2 id="section-48">15. 官方參考來源</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>官方文件</th>
+<th>主要內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.openai.com/codex/cli/slash-commands">Codex CLI Slash Commands</a></td>
+<td>Session 管理及互動指令</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/codex/cli/reference">Codex CLI Reference</a></td>
+<td>終端機指令、resume、fork</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/codex/learn/best-practices">Codex Best Practices</a></td>
+<td>工作流程及上下文管理</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/codex/guides/agents-md">Custom instructions with AGENTS.md</a></td>
+<td>專案持久性指引</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/codex/memories">Codex Memories</a></td>
+<td>跨對話記憶管理</td>
+</tr>
+<tr>
+<td><a href="https://learn.chatgpt.com/docs/config-file/config-reference">Configuration Reference</a></td>
+<td>設定檔及進階選項</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/api/docs/guides/prompt-caching">Prompt Caching</a></td>
+<td>API 提示快取機制</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/cookbook/examples/prompt_caching_201">Prompt Caching 201</a></td>
+<td>Codex 快取設計觀念</td>
+</tr>
+<tr>
+<td><a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Codex Usage Limits</a></td>
+<td>訂閱方案及用量管理</td>
+</tr>
+<tr>
+<td><a href="https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex">Iterating Development Workflows with Codex</a></td>
+<td>階段性工作與知識保存</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-49">文件適用性及限制</h3>
+<p>本指南以 Codex CLI 作為主要操作環境，並納入桌面介面及 IDE 的相關觀念。內容沿用前一版指南及其官方參考來源，本次為 Markdown 與 HTML 格式轉換，未重新逐項查核官方連結，也未在您的本機 Codex 版本逐項實測。版本限定的指令、記憶設定與用量政策須以實際支援情形為準。</p>
+<p>其中 <code>handoff.md</code> 範本、Context 百分比管理門檻、專案文件架構及工作檢查清單，屬於本文提出的實務管理建議，並非 Codex 強制規範。</p>
+<p>Codex 指令與功能持續更新，建議使用以下指令確認本機版本：</p>
+<div class="code-wrap"><button aria-label="Copy code" class="copy-btn" type="button">複製</button><pre><code class="language-bash">codex --version
+codex --help
+codex resume --help
+codex fork --help
+</code></pre></div>
+<p>進入 Codex 後，輸入 <code>/</code> 查看實際支援的互動指令，並以 <code>/status</code> 及帳戶用量頁面顯示的資訊為準。</p>
+<footer>Codex Session Management Guide | Markdown &amp; HTML | 2026-12-01</footer></main></div><script>
+document.querySelectorAll('.copy-btn').forEach(btn=>btn.addEventListener('click',async()=>{
+  const code=btn.parentElement.querySelector('pre').innerText;
+  let copied=false;
+  try{await navigator.clipboard.writeText(code);copied=true;}catch(e){
+    const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{copied=document.execCommand('copy')}catch(e2){}t.remove();
+  }
+  if(!copied){const r=document.createRange();r.selectNodeContents(btn.parentElement.querySelector('pre'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);}
+  btn.textContent=copied?'\u5df2\u8907\u88fd':'\u8acb\u624b\u52d5\u8907\u88fd';setTimeout(()=>btn.textContent='\u8907\u88fd',1500);
+}));
+</script></body></html>
